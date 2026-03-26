@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather App</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Animation -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js"></script>
+</head>
+
+<body>
+
+<div id="particles-js"></div>
+
+<div class="container">
+
+    <!-- LEFT CARD -->
+    <div class="card">
+        <form method="POST">
+            <input type="text" name="city" placeholder="Enter city..." required>
+        </form>
+
+        <h2><i class="fa-solid fa-location-dot"></i> {{ weather.city }}</h2>
+
+        <h1>{{ weather.temp }}°C</h1>
+        <p>{{ weather.desc }}</p>
+
+        <img src="https://openweathermap.org/img/wn/{{ weather.icon }}@2x.png">
+
+        <div class="info">
+            <p>💧 {{ weather.humidity }}%</p>
+            <p>🌬️ {{ weather.wind }} m/s</p>
+        </div>
+    </div>
+
+    <!-- RIGHT CARD -->
+    <div class="card">
+
+        <h3>Hourly Forecast</h3>
+        <div class="hourly">
+            {% for h in hourly %}
+            <div class="box">
+                <p>{{ h.time }}</p>
+                <img src="https://openweathermap.org/img/wn/{{ h.icon }}.png">
+                <p>{{ h.temp }}°</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <canvas id="chart"></canvas>
+
+        <h3>7-Day Forecast</h3>
+        <div class="daily">
+            {% for d in daily %}
+            <div class="day-box">
+                <p>{{ d.date }}</p>
+                <img src="https://openweathermap.org/img/wn/{{ d.icon }}.png">
+                <p>{{ d.temp }}°C</p>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SAFE JSON -->
+<script id="hourly-data" type="application/json">
+{{ hourly | tojson }}
+</script>
+
+<script>
+particlesJS("particles-js", {
+    particles: {
+        number: { value: 80 },
+        size: { value: 2 },
+        move: { speed: 2 }
+    }
+});
+
+const hourlyData = JSON.parse(
+    document.getElementById("hourly-data").textContent
+);
+
+const labels = hourlyData.map(h => h.time);
+const temps = hourlyData.map(h => h.temp);
+
+new Chart(document.getElementById("chart"), {
+    type: "line",
+    data: {
+        labels: labels,
+        datasets: [{
+            label: "Temperature",
+            data: temps,
+            borderWidth: 2,
+            tension: 0.4
+        }]
+    },
+    options: {
+        plugins: {
+            legend: { labels: { color: "white" } }
+        },
+        scales: {
+            x: { ticks: { color: "white" } },
+            y: { ticks: { color: "white" } }
+        }
+    }
+});
+</script>
+
+</body>
+</html>
